@@ -1,0 +1,47 @@
+{
+  "_help": "Single source of truth for the public site. Edit values here, then run: python site/build.py. Any value starting with REPLACE is a placeholder; the build warns until all are filled in.",
+  "site_name": "Good Buy Guide",
+  "tagline": "Ethical, well-made products worth buying, explained plainly.",
+  "base_url": "https://dloutfi25.github.io/good-buy-guide",
+  "owner_name": "REPLACE_WITH_YOUR_NAME",
+  "contact_email": "REPLACE_WITH_YOUR_EMAIL",
+  "business_location": "REPLACE_WITH_CITY_COUNTRY",
+  "updated": "2026-12-28",
+  "amazon_store_domain": "www.amazon.com",
+  "amazon_tag": "REPLACE-20",
+  "social": {
+    "tiktok": "",
+    "instagram": "",
+    "youtube": "",
+    "pinterest": "",
+    "x": "",
+    "facebook": ""
+  },
+  "categories": [
+    {
+      "slug": "reusable-kitchen",
+      "title": "Reusable kitchen essentials",
+      "summary": "Silicone baking mats, beeswax wraps and other swaps that replace single-use items.",
+      "search_terms": ["silicone baking mat", "beeswax food wrap", "stainless steel reusable straws"]
+    },
+    {
+      "slug": "sustainable-bags",
+      "title": "Organic and fair-trade bags",
+      "summary": "Cotton totes and everyday bags made with certified organic or fair-trade materials.",
+      "search_terms": ["organic cotton tote bag", "fair trade tote bag", "reusable produce bags"]
+    },
+    {
+      "slug": "safe-home-lighting",
+      "title": "Safe, efficient home lighting",
+      "summary": "LED lighting that is safety-certified and cheap to run.",
+      "search_terms": ["UL listed LED strip lights", "energy star LED bulbs", "rechargeable motion sensor night light"]
+    },
+    {
+      "slug": "solar-and-eco-gadgets",
+      "title": "Solar and low-waste gadgets",
+      "summary": "Chargers and electronics that cut waste or run on renewable power.",
+      "search_terms": ["solar power bank", "rechargeable AA batteries", "repairable USB-C cable"]
+    }
+  ]
+}
+
