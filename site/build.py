@@ -1,11 +1,29 @@
 """Static site generator. Usage: python site/build.py [--out site/dist]
 
-Reads site/site.json and site/content/*.html (fragments with {{key}} placeholders),
-wraps them in a shared layout, and writes plain HTML/CSS. Standard library only.
+Reads site/site.json plus HTML fragments under site/content/ and writes plain HTML/CSS.
+Standard library only.
+
+Content types
+  content/<page>.html            static pages (about, privacy, ...), {{key}} placeholders from site.json
+  content/guides/<category>.html category checklist, shown on the category hub page
+  content/articles/<slug>.html   buying guides / comparisons with a front-matter header:
+        ---
+        title: ...
+        description: ... (meta description, <= ~160 chars)
+        category: <category slug from site.json>
+        kind: guide | comparison
+        terms: search term one; search term two
+        updated: YYYY-MM-DD (optional)
+        ---
+Body tokens
+  [[amazon:search term|link text]]  affiliate search link using amazon_tag/amazon_store_domain
+  [[ebay:search term|link text]]    eBay Partner Network search link (plain link until ebay_campaign_id is set)
+  [[guide:slug|link text]]          internal link to an article or category hub
 """
 import argparse
 import html
 import json
+import re
 import shutil
 import sys
 import urllib.parse
@@ -14,25 +32,59 @@ from pathlib import Path
 HERE = Path(__file__).parent
 
 CSS = """
-body{font:17px/1.65 Georgia,serif;margin:0;color:#1d2b24;background:#fbfaf6}
+:root{--ink:#1d2b24;--bg:#fbfaf6;--muted:#52625a;--line:#e0dccf;--green:#1f6b45;--card:#fff;--note:#fff8e1;--noteline:#e6cf80}
+@media (prefers-color-scheme:dark){:root{--ink:#e8efe9;--bg:#121a16;--muted:#a9b8af;--line:#2c3a33;--green:#7fd0a1;--card:#18231e;--note:#2b2610;--noteline:#6b5b1c}}
+*{box-sizing:border-box}
+body{font:17px/1.65 Georgia,"Times New Roman",serif;margin:0;color:var(--ink);background:var(--bg)}
+h1,h2,h3,nav,.notice,footer,.crumbs,.meta,th,caption,button,label{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 header,main,footer{max-width:820px;margin:0 auto;padding:0 20px}
-header{padding-top:20px;padding-bottom:12px;border-bottom:1px solid #e0dccf}
-.brand{font:700 1.4rem system-ui,sans-serif;color:#1f6b45;text-decoration:none}
-nav a{font:.95rem system-ui,sans-serif;margin-right:14px;color:#345}
-.tag{color:#5a6b61;margin:.2rem 0 .6rem}
-h1,h2,h3{font-family:system-ui,sans-serif;line-height:1.25}
-.notice{background:#fff8e1;border:1px solid #f0dc9b;border-radius:8px;padding:8px 14px;font:.9rem system-ui,sans-serif}
-.card{border:1px solid #e0dccf;background:#fff;border-radius:10px;padding:14px 18px;margin:14px 0}
-footer{padding:28px 20px;color:#667;font:.85rem system-ui,sans-serif;border-top:1px solid #e0dccf;margin-top:40px}
-a{color:#1f6b45}
+header{padding-top:18px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.brand{font:700 1.4rem system-ui,sans-serif;color:var(--green);text-decoration:none}
+.tag{color:var(--muted);margin:.2rem 0 .4rem;font-size:.95rem}
+nav a{display:inline-block;padding:10px 12px 10px 0;font-size:.95rem;color:var(--ink)}
+nav a[aria-current=page]{font-weight:700;text-decoration:none}
+h1{font-size:1.9rem;line-height:1.25;margin:1.2rem 0 .6rem}
+h2{font-size:1.35rem;line-height:1.3;margin:2rem 0 .5rem}
+h3{font-size:1.1rem;margin:.2rem 0}
+a{color:var(--green)}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #e8a400;outline-offset:2px;border-radius:2px}
+.skip{position:absolute;left:-999px;top:0;background:var(--card);padding:10px 14px;z-index:9}
+.skip:focus{left:8px;top:8px}
+.sr{position:absolute;left:-999px}
+.notice{background:var(--note);border:1px solid var(--noteline);border-radius:8px;padding:8px 14px;font-size:.9rem}
+.card{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:12px 18px;margin:14px 0}
+.card p{margin:.3rem 0}
+.crumbs{font-size:.85rem;color:var(--muted);margin-top:14px}
+.crumbs a{color:var(--muted);padding:0}
+.meta{font-size:.85rem;color:var(--muted);margin:0 0 1rem}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+.grid .card{margin:0}
+.tablewrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.95rem;min-width:480px}
+caption{text-align:left;font-weight:600;font-size:.9rem;color:var(--muted);padding-bottom:6px}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--card)}
+.pc{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.pc>div{border:1px solid var(--line);border-radius:10px;padding:4px 16px;background:var(--card)}
+.signup{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:14px 18px;margin:2rem 0}
+.signup form{display:flex;gap:8px;flex-wrap:wrap}
+.signup input[type=email]{flex:1 1 220px;min-height:44px;padding:8px 10px;font-size:1rem;border:1px solid var(--muted);border-radius:6px;background:var(--bg);color:var(--ink)}
+.signup button{min-height:44px;padding:8px 18px;font-size:1rem;border:0;border-radius:6px;background:var(--green);color:var(--bg);cursor:pointer;font-weight:600}
+footer{padding:24px 20px;color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);margin-top:40px}
+footer a{color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 """
 
-PAGES = [("about", "About"), ("contact", "Contact"), ("affiliate-disclosure", "Affiliate Disclosure"),
-         ("privacy", "Privacy Policy"), ("terms", "Terms of Use")]
+PAGES = [("about", "About"), ("how-we-choose", "How we choose products"), ("contact", "Contact"),
+         ("affiliate-disclosure", "Affiliate Disclosure"), ("privacy", "Privacy Policy"), ("terms", "Terms of Use")]
+NAV = [("", "Home"), ("guides/", "All guides"), ("how-we-choose.html", "How we choose"), ("about.html", "About")]
+DISCLOSURE = ("As an Amazon Associate I earn from qualifying purchases. Links marked as affiliate links may earn "
+              'a commission at no extra cost to you. See the <a href="/affiliate-disclosure.html">disclosure</a>.')
+TOKEN = re.compile(r"\[\[(amazon|ebay|guide):([^|\]]+)\|([^\]]+)\]\]")
 
 
 def load_config() -> dict:
-    cfg = json.loads((HERE / "site.json").read_text(encoding="utf-8"))
+    cfg = json.loads((HERE / "site.json").read_text(encoding="utf-8-sig"))
     cfg["base_url"] = cfg["base_url"].rstrip("/")
     return cfg
 
@@ -40,11 +92,43 @@ def load_config() -> dict:
 def placeholders(cfg: dict, prefix: str = "") -> list:
     out = []
     for k, v in cfg.items():
+        if k.startswith("_"):
+            continue
         if isinstance(v, dict):
             out += placeholders(v, f"{prefix}{k}.")
-        elif isinstance(v, str) and v.startswith("REPLACE"):
+        elif isinstance(v, str) and "REPLACE" in v:
             out.append(f"{prefix}{k}")
     return out
+
+
+def is_placeholder(v: str) -> bool:
+    return not v or "REPLACE" in v
+
+
+def contact_parts(cfg: dict) -> tuple:
+    """Returns (contact_block, contact_ref) HTML: mailto when a real email is set, else a swappable form."""
+    form = cfg.get("contact_form", {})
+    if not is_placeholder(cfg["contact_email"]):
+        e = esc(cfg["contact_email"])
+        return f'<p>Email: <a href="mailto:{e}">{e}</a></p>', f'<a href="mailto:{e}">{e}</a>'
+    if not is_placeholder(form.get("action", "")):
+        hidden = "".join(f'<input type="hidden" name="{esc(k)}" value="{esc(v)}">'
+                         for k, v in form.get("hidden_fields", {}).items())
+        block = (f'<form action="{esc(form["action"])}" method="{esc(form.get("method", "post"))}">'
+                 f'<p><label for="cf-name">Name</label><br><input id="cf-name" name="{esc(form.get("name_field", "name"))}" '
+                 'autocomplete="name"></p>'
+                 f'<p><label for="cf-email">Your email</label><br><input id="cf-email" type="email" '
+                 f'name="{esc(form.get("email_field", "email"))}" autocomplete="email" required></p>'
+                 f'<p><label for="cf-msg">Message</label><br><textarea id="cf-msg" rows="6" '
+                 f'name="{esc(form.get("message_field", "message"))}" required></textarea></p>{hidden}'
+                 '<button type="submit">Send message</button></form>')
+        return block, 'the <a href="/contact.html">contact form</a>'
+    return ('<p>Our contact form is being set up. Please check back soon.</p>',
+            'the <a href="/contact.html">contact page</a>')
+
+
+def esc(s: str) -> str:
+    return html.escape(s, quote=True)
 
 
 def amazon_search_link(cfg: dict, term: str) -> str:
@@ -54,97 +138,267 @@ def amazon_search_link(cfg: dict, term: str) -> str:
     return f"https://{cfg['amazon_store_domain']}/s?" + urllib.parse.urlencode(q)
 
 
+def ebay_search_link(cfg: dict, term: str) -> str:
+    q = {"_nkw": term}
+    cid = cfg.get("ebay_campaign_id", "")
+    if cid and not cid.startswith("REPLACE"):
+        q.update({"mkcid": "1", "mkrid": "711-53200-19255-0", "siteid": "0", "campid": cid, "toolid": "10001",
+                  "mkevt": "1"})
+    return "https://www.ebay.com/sch/i.html?" + urllib.parse.urlencode(q)
+
+
+def affiliate_a(cfg: dict, network: str, term: str, label: str) -> str:
+    url = amazon_search_link(cfg, term) if network == "amazon" else ebay_search_link(cfg, term)
+    return f'<a rel="sponsored nofollow noopener" href="{esc(url)}">{label}</a>'
+
+
 def fill(text: str, cfg: dict) -> str:
     for k, v in cfg.items():
         if isinstance(v, str):
-            text = text.replace("{{" + k + "}}", html.escape(v))
+            text = text.replace("{{" + k + "}}", esc(v))
     return text
 
 
-def layout(cfg: dict, title: str, body: str, path: str, desc: str) -> str:
-    nav = '<a href="/">Home</a>' + "".join(f'<a href="/{s}.html">{t}</a>' for s, t in PAGES[:2])
+def render_tokens(text: str, cfg: dict, known_slugs: set, src: str) -> str:
+    def sub(m):
+        kind, arg, label = m.group(1), m.group(2).strip(), m.group(3).strip()
+        if kind == "guide":
+            if arg not in known_slugs:
+                raise SystemExit(f"{src}: unknown guide slug '{arg}'")
+            return f'<a href="/guides/{arg}.html">{label}</a>'
+        return affiliate_a(cfg, kind, arg, label)
+    return TOKEN.sub(sub, text)
+
+
+def parse_front(text: str, src: str):
+    m = re.match(r"---\s*\n(.*?)\n---\s*\n", text, re.S)
+    if not m:
+        raise SystemExit(f"{src}: missing front matter")
+    meta = {}
+    for line in m.group(1).splitlines():
+        if ":" in line:
+            k, v = line.split(":", 1)
+            meta[k.strip()] = v.strip()
+    for req in ("title", "description", "category", "kind", "terms"):
+        if not meta.get(req):
+            raise SystemExit(f"{src}: front matter missing '{req}'")
+    return meta, text[m.end():]
+
+
+def jsonld(obj) -> str:
+    data = json.dumps(obj, ensure_ascii=False).replace("</", "<\\/")
+    return f'<script type="application/ld+json">{data}</script>'
+
+
+def signup_block(cfg: dict) -> str:
+    n = cfg.get("newsletter", {})
+    action = n.get("form_action", "")
+    if not action or action.startswith("REPLACE"):
+        return ""
+    hidden = "".join(f'<input type="hidden" name="{esc(k)}" value="{esc(v)}">'
+                     for k, v in n.get("hidden_fields", {}).items())
+    return (f'<section class="signup" aria-labelledby="signup-h"><h2 id="signup-h" style="margin-top:0">'
+            f'{esc(n.get("heading", "Get new guides by email"))}</h2><p>{esc(n.get("blurb", ""))}</p>'
+            f'<form action="{esc(action)}" method="{esc(n.get("method", "post"))}">'
+            f'<label for="signup-email" class="sr">Email address</label>'
+            f'<input id="signup-email" type="email" name="{esc(n.get("email_field", "email"))}" '
+            f'placeholder="you@example.com" autocomplete="email" required>{hidden}'
+            f'<button type="submit">{esc(n.get("button", "Subscribe"))}</button></form>'
+            f'<p class="meta">Occasional emails, unsubscribe any time. See the '
+            f'<a href="/privacy.html">privacy policy</a>.</p></section>')
+
+
+def layout(cfg: dict, title: str, body: str, path: str, desc: str, ld=None, kind: str = "website",
+           brand_title: bool = True) -> str:
     base = cfg["base_url"]
-    socials = " &middot; ".join(f'<a rel="me noopener" href="{html.escape(u)}">{n.title()}</a>'
+    cur = "" if path == "index.html" else ("guides/" if path == "guides/index.html" else path)
+    nav = "".join('<a href="/{}"{}>{}</a>'.format(h, ' aria-current="page"' if h == cur else "", t) for h, t in NAV)
+    socials = " &middot; ".join(f'<a rel="me noopener" href="{esc(u)}">{n.title()}</a>'
                                 for n, u in cfg["social"].items() if u)
-    foot = " &middot; ".join(f'<a href="/{s}.html">{t}</a>' for s, t in PAGES[2:])
+    foot = " &middot; ".join(f'<a href="/{s}.html">{t}</a>' for s, t in PAGES)
+    full_title = f"{title} | {cfg['site_name']}" if brand_title else title
+    url = f"{base}/{'' if path == 'index.html' else path}"
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{html.escape(title)} | {html.escape(cfg['site_name'])}</title>
-<meta name="description" content="{html.escape(desc)}">
-<link rel="canonical" href="{base}/{path}">
-<meta property="og:title" content="{html.escape(title)}"><meta property="og:type" content="website">
-<link rel="stylesheet" href="/style.css"></head><body>
-<header><a class="brand" href="/">{html.escape(cfg['site_name'])}</a>
-<p class="tag">{html.escape(cfg['tagline'])}</p><nav>{nav}</nav></header>
-<main>{body}</main>
-<footer><p>As an Amazon Associate I earn from qualifying purchases.</p>
+<title>{esc(full_title)}</title>
+<meta name="description" content="{esc(desc)}">
+<meta name="theme-color" content="#1f6b45">
+<link rel="canonical" href="{url}">
+<meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}">
+<meta property="og:type" content="{kind}"><meta property="og:url" content="{url}">
+<meta property="og:site_name" content="{esc(cfg['site_name'])}"><meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary"><meta name="twitter:title" content="{esc(title)}">
+<meta name="twitter:description" content="{esc(desc)}">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231f6b45'/%3E%3Cpath d='M8 17l5 5 11-12' stroke='white' stroke-width='3' fill='none'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/style.css">
+{jsonld(ld) if ld else ''}</head><body>
+<a class="skip" href="#main">Skip to content</a>
+<header><a class="brand" href="/">{esc(cfg['site_name'])}</a>
+<p class="tag">{esc(cfg['tagline'])}</p><nav aria-label="Primary">{nav}</nav></header>
+<main id="main">{body}</main>
+<footer><p><strong>As an Amazon Associate I earn from qualifying purchases.</strong></p>
 <p>{foot}</p>{'<p>' + socials + '</p>' if socials else ''}
-<p>&copy; {cfg['updated'][:4]} {html.escape(cfg['site_name'])}</p></footer></body></html>
+<p>&copy; {cfg['updated'][:4]} {esc(cfg['site_name'])}</p></footer></body></html>
 """
 
 
-def rel_links(cfg: dict) -> str:
-    # Site is served from a sub-path on GitHub Pages; keep links relative to base_url.
-    return urllib.parse.urlparse(cfg["base_url"]).path.rstrip("/")
+def crumbs(cfg: dict, trail: list) -> tuple:
+    items = [("Home", "")] + trail
+    parts = []
+    for i, (n, p) in enumerate(items):
+        parts.append(esc(n) if i == len(items) - 1 else f'<a href="/{p}">{esc(n)}</a>')
+    ld = {"@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": i + 1, "name": n, "item": f"{cfg['base_url']}/{p}"}
+        for i, (n, p) in enumerate(items)]}
+    return f'<nav class="crumbs" aria-label="Breadcrumb">{" &rsaquo; ".join(parts)}</nav>', ld
+
+
+def card(href, title, desc, extra=""):
+    return f'<div class="card"><h3><a href="/{href}">{esc(title)}</a></h3>{extra}<p>{esc(desc)}</p></div>'
 
 
 def build(out: Path) -> list:
     cfg = load_config()
-    prefix = rel_links(cfg)
+    base = cfg["base_url"]
+    prefix = urllib.parse.urlparse(base).path.rstrip("/")
     if out.exists():
         shutil.rmtree(out)
     out.mkdir(parents=True)
-    (out / "style.css").write_text(CSS, encoding="utf-8")
+    (out / "style.css").write_text(CSS.strip() + "\n", encoding="utf-8")
     (out / ".nojekyll").write_text("", encoding="utf-8")
 
-    def write(path: str, title: str, body: str, desc: str):
-        page = layout(cfg, title, body, path, desc)
+    cats = {c["slug"]: c for c in cfg["categories"]}
+    arts = []
+    for f in sorted((HERE / "content" / "articles").glob("*.html")):
+        meta, body = parse_front(f.read_text(encoding="utf-8"), str(f))
+        if meta["category"] not in cats:
+            raise SystemExit(f"{f}: unknown category {meta['category']}")
+        meta.update(slug=f.stem, body=body)
+        arts.append(meta)
+    slugs = set(cats) | {a["slug"] for a in arts}
+    if len(slugs) != len(cats) + len(arts):
+        raise SystemExit("article slug collides with a category slug")
+    sitemap = []
+
+    def write(path, title, body, desc, ld=None, kind="website", brand_title=True, lastmod=None, index=True):
+        page = layout(cfg, title, body, path, desc, ld, kind, brand_title)
         if prefix:
             page = page.replace('href="/', f'href="{prefix}/')
         target = out / path
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(page, encoding="utf-8")
+        if index:
+            sitemap.append((path, lastmod or cfg["updated"]))
+
+    notice = f'<p class="notice">{DISCLOSURE}</p>'
+    signup = signup_block(cfg)
 
     for slug, title in PAGES:
         body = fill((HERE / "content" / f"{slug}.html").read_text(encoding="utf-8"), cfg)
-        write(f"{slug}.html", title, body, f"{title} for {cfg['site_name']}")
+        block, ref = contact_parts(cfg)
+        body = body.replace("{{contact_block}}", block).replace("{{contact_ref}}", ref)
+        body = render_tokens(body, cfg, slugs, slug)
+        write(f"{slug}.html", title, body,
+              f"{title} for {cfg['site_name']}: how the site is run and how affiliate links work.")
 
-    cards = ""
+    for a in arts:
+        cat = cats[a["category"]]
+        kind_label = "Comparison" if a["kind"] == "comparison" else "Buying guide"
+        updated = a.get("updated", cfg["updated"])
+        a["updated"] = updated
+        links = "".join(f"<li>{affiliate_a(cfg, 'amazon', t.strip(), 'Browse: ' + esc(t.strip()))}</li>"
+                        for t in a["terms"].split(";") if t.strip())
+        related = [r for r in arts if r["category"] == a["category"] and r["slug"] != a["slug"]]
+        rel_html = ("<h2>Related guides</h2>" + "".join(
+            card(f"guides/{r['slug']}.html", r["title"], r["description"]) for r in related)) if related else ""
+        cr, cr_ld = crumbs(cfg, [("Guides", "guides/"), (cat["title"], f"guides/{cat['slug']}.html"),
+                                 (a["title"], f"guides/{a['slug']}.html")])
+        body_html = render_tokens(a["body"], cfg, slugs, a["slug"])
+        page_body = (f"{cr}<h1>{esc(a['title'])}</h1>"
+                     f'<p class="meta">{kind_label} &middot; {esc(cat["title"])} &middot; Updated {esc(updated)}</p>'
+                     f"{notice}{body_html}<h2>Where to browse options</h2>"
+                     "<p>These open Amazon search results. Check each listing against the criteria above and read "
+                     "recent, specific reviews before buying. We do not list prices, because they change.</p>"
+                     f"<ul>{links}</ul>{signup}{rel_html}"
+                     f'<p><a href="/guides/{cat["slug"]}.html">&larr; More in {esc(cat["title"])}</a> &middot; '
+                     '<a href="/how-we-choose.html">How we choose products</a></p>')
+        ld = {"@context": "https://schema.org", "@graph": [
+            {"@type": "Article", "headline": a["title"], "description": a["description"],
+             "datePublished": updated, "dateModified": updated, "inLanguage": "en",
+             "mainEntityOfPage": f"{base}/guides/{a['slug']}.html", "articleSection": cat["title"],
+             "author": {"@type": "Organization", "name": cfg["site_name"], "url": base + "/"},
+             "publisher": {"@type": "Organization", "name": cfg["site_name"], "url": base + "/"}}, cr_ld]}
+        write(f"guides/{a['slug']}.html", a["title"], page_body, a["description"], ld, "article", lastmod=updated)
+
+    cat_cards = ""
     for c in cfg["categories"]:
         frag = fill((HERE / "content" / "guides" / f"{c['slug']}.html").read_text(encoding="utf-8"), cfg)
-        links = "".join(f'<li><a rel="sponsored nofollow noopener" href="{html.escape(amazon_search_link(cfg, t))}">'
-                        f"Browse: {html.escape(t)}</a></li>" for t in c["search_terms"])
-        body = (f"<h1>{html.escape(c['title'])}</h1>"
-                '<p class="notice">As an Amazon Associate I earn from qualifying purchases. '
-                'Links below are affiliate links; see the <a href="/affiliate-disclosure.html">disclosure</a>.</p>'
-                f"{frag}<h2>Where to start looking</h2>"
-                "<p>These links open Amazon search results. Check the listing against the buying checklist above, "
-                f"and read recent reviews before you buy.</p><ul>{links}</ul>"
-                f"<p><em>Last reviewed {html.escape(cfg['updated'])}. Prices and availability change; "
-                "we do not list prices.</em></p>")
-        write(f"guides/{c['slug']}.html", c["title"], body, c["summary"])
-        cards += (f'<div class="card"><h3><a href="/guides/{c["slug"]}.html">{html.escape(c["title"])}</a></h3>'
-                  f"<p>{html.escape(c['summary'])}</p></div>")
+        frag = render_tokens(frag, cfg, slugs, c["slug"])
+        mine = [a for a in arts if a["category"] == c["slug"]]
+        links = "".join(f"<li>{affiliate_a(cfg, 'amazon', t, 'Browse: ' + esc(t))}</li>" for t in c["search_terms"])
+        cr, cr_ld = crumbs(cfg, [("Guides", "guides/"), (c["title"], f"guides/{c['slug']}.html")])
+        art_html = ("<h2>Guides and comparisons</h2>" + "".join(
+            card(f"guides/{a['slug']}.html", a["title"], a["description"]) for a in mine)) if mine else ""
+        body = (f"{cr}<h1>{esc(c['title'])}</h1><p>{esc(c['summary'])}</p>{notice}{art_html}{frag}"
+                "<h2>Where to start looking</h2><p>These links open Amazon search results. Check the listing against "
+                f"the buying checklist above, and read recent reviews before you buy.</p><ul>{links}</ul>{signup}"
+                f"<p><em>Last reviewed {esc(cfg['updated'])}. Prices and availability change; we do not list prices.</em></p>")
+        ld = {"@context": "https://schema.org", "@graph": [
+            {"@type": "CollectionPage", "name": c["title"], "description": c["summary"],
+             "url": f"{base}/guides/{c['slug']}.html",
+             "hasPart": [{"@type": "Article", "headline": a["title"], "url": f"{base}/guides/{a['slug']}.html"}
+                         for a in mine]}, cr_ld]}
+        write(f"guides/{c['slug']}.html", c["title"], body, c["summary"], ld)
+        cat_cards += card(f"guides/{c['slug']}.html", c["title"], c["summary"],
+                          f'<p class="meta">{len(mine)} guide{"s" if len(mine) != 1 else ""} + checklist</p>')
+
+    cr, cr_ld = crumbs(cfg, [("Guides", "guides/")])
+    all_html = ""
+    for c in cfg["categories"]:
+        mine = [a for a in arts if a["category"] == c["slug"]]
+        all_html += (f'<h2><a href="/guides/{c["slug"]}.html">{esc(c["title"])}</a></h2><ul>' + "".join(
+            f'<li><a href="/guides/{a["slug"]}.html">{esc(a["title"])}</a></li>' for a in mine) + "</ul>")
+    desc = f"All {len(arts)} buying guides and comparisons across {len(cats)} categories, with plain-language criteria."
+    write("guides/index.html", "All buying guides", f"{cr}<h1>All buying guides</h1>{notice}{all_html}{signup}", desc,
+          {"@context": "https://schema.org", "@graph": [cr_ld]})
 
     home = fill((HERE / "content" / "index.html").read_text(encoding="utf-8"), cfg)
-    write("index.html", cfg["tagline"], home.replace("{{guide_cards}}", cards), cfg["tagline"])
+    latest = sorted(arts, key=lambda a: (a["updated"], a["slug"]), reverse=True)[:6]
+    latest_html = "".join(card(f"guides/{a['slug']}.html", a["title"], a["description"]) for a in latest)
+    home = (home.replace("{{guide_cards}}", f'<div class="grid">{cat_cards}</div>')
+                .replace("{{latest_guides}}", latest_html).replace("{{signup}}", signup))
+    ld = {"@context": "https://schema.org", "@graph": [
+        {"@type": "WebSite", "name": cfg["site_name"], "url": base + "/", "description": cfg["tagline"],
+         "inLanguage": "en"},
+        {"@type": "Organization", "name": cfg["site_name"], "url": base + "/"}]}
+    write("index.html", cfg["site_name"] + ": " + cfg["tagline"].rstrip("."), render_tokens(home, cfg, slugs, "index"),
+          cfg["tagline"], ld, brand_title=False)
 
-    urls = ["index.html"] + [f"{s}.html" for s, _ in PAGES] + [f"guides/{c['slug']}.html" for c in cfg["categories"]]
+    write("404.html", "Page not found", '<h1>Page not found</h1><p>That page does not exist. Try the '
+          '<a href="/guides/">list of all guides</a> or go back to the <a href="/">home page</a>.</p>' + notice,
+          "Page not found.", index=False)
+
+    sitemap.sort()
     (out / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-        + "".join(f"<url><loc>{cfg['base_url']}/{u}</loc></url>\n" for u in urls) + "</urlset>\n", encoding="utf-8")
-    (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {cfg['base_url']}/sitemap.xml\n", encoding="utf-8")
+        + "".join(f"<url><loc>{base}/{'' if p == 'index.html' else p}</loc><lastmod>{m}</lastmod></url>\n"
+                  for p, m in sitemap) + "</urlset>\n", encoding="utf-8")
+    (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {base}/sitemap.xml\n", encoding="utf-8")
     return placeholders(cfg)
 
 
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=str(HERE / "dist"))
+    ap.add_argument("--strict", action="store_true", help="exit non-zero if any REPLACE placeholder remains")
     args = ap.parse_args()
     missing = build(Path(args.out))
     print(f"built {args.out}")
     if missing:
         print("placeholders still to fill in site/site.json: " + ", ".join(missing), file=sys.stderr)
+        if args.strict:
+            print("ERROR: --strict and placeholders remain", file=sys.stderr)
+            return 1
     return 0
 
 

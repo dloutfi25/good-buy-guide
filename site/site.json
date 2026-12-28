@@ -3,9 +3,9 @@
     "site_name":  "Good Buy Guide",
     "tagline":  "Honest buying guides for everyday products: what to look for, what to avoid.",
     "base_url":  "https://dloutfi25.github.io/good-buy-guide",
-    "owner_name":  "REPLACE_WITH_YOUR_NAME",
-    "contact_email":  "REPLACE_WITH_YOUR_EMAIL",
-    "business_location":  "REPLACE_WITH_CITY_COUNTRY",
+    "owner_name":  "Good Buy Guide Editorial Team",
+    "contact_email":  "contact@REPLACE-WITH-SITE-EMAIL",
+    "business_location":  "Illinois, United States",
     "updated":  "2026-12-28",
     "amazon_store_domain":  "www.amazon.com",
     "amazon_tag":  "REPLACE-20",
@@ -128,5 +128,27 @@
                                             ],
                            "slug":  "tools-and-diy"
                        }
-                   ]
+                   ],
+    "ebay_campaign_id":  "REPLACE_WITH_EBAY_CAMPAIGN_ID",
+    "contact_form":  {
+                         "action":  "REPLACE_WITH_CONTACT_FORM_ACTION",
+                         "method":  "post",
+                         "name_field":  "name",
+                         "email_field":  "email",
+                         "message_field":  "message",
+                         "hidden_fields":  {
+
+                                           }
+                     },
+    "newsletter":  {
+                       "form_action":  "REPLACE_WITH_NEWSLETTER_FORM_ACTION",
+                       "method":  "post",
+                       "email_field":  "email",
+                       "button":  "Subscribe",
+                       "heading":  "Get new guides by email",
+                       "blurb":  "A short email when we publish a new buying guide. No spam.",
+                       "hidden_fields":  {
+
+                                         }
+                   }
 }
