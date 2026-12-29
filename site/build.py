@@ -378,6 +378,22 @@ def build(out: Path) -> list:
     write("guides/index.html", "All buying guides", f"{cr}<h1>All buying guides</h1>{notice}{all_html}{signup}", desc,
           {"@context": "https://schema.org", "@graph": [cr_ld]})
 
+    best = [a for a in arts if a["kind"] in ("roundup", "comparison")]
+    best.sort(key=lambda a: (a["kind"] != "roundup", a["title"]))
+    cr_b, cr_b_ld = crumbs(cfg, [("Best of", "best/")])
+    best_html = "".join(card(f"guides/{a['slug']}.html", a["title"], a["description"],
+                             f'<p class="meta">{"Product roundup" if a["kind"] == "roundup" else "Comparison"}</p>')
+                        for a in best)
+    write("best/index.html", "Best of: product roundups and comparisons",
+          f"{cr_b}<h1>Best of: roundups and comparisons</h1><p>Our product roundups name specific, established products. "
+          "Our comparisons help you pick between two types. We quote no prices or ratings; check current price on each listing.</p>"
+          f'{notice}<div class="grid">{best_html}</div>{signup}',
+          f"{len(best)} product roundups and head-to-head comparisons, with plain criteria and no invented ratings.",
+          {"@context": "https://schema.org", "@graph": [
+              {"@type": "CollectionPage", "name": "Best of", "url": f"{base}/best/",
+               "hasPart": [{"@type": "Article", "headline": a["title"], "url": f"{base}/guides/{a['slug']}.html"}
+                           for a in best]}, cr_b_ld]})
+
     home = fill((HERE / "content" / "index.html").read_text(encoding="utf-8"), cfg)
     latest = sorted(arts, key=lambda a: (a["updated"], a["slug"]), reverse=True)[:6]
     latest_html = "".join(card(f"guides/{a['slug']}.html", a["title"], a["description"]) for a in latest)
