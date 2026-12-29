@@ -1,179 +1,362 @@
 {
-    "_help":  "Single source of truth for the public site. Edit values here, then run: python site/build.py. Any value starting with REPLACE is a placeholder; the build warns until all are filled in.",
-    "site_name":  "Good Buy Guide",
-    "tagline":  "Honest buying guides for everyday products: what to look for, what to avoid.",
-    "base_url":  "https://goodbuyguide.org",
-    "owner_name":  "Good Buy Guide Editorial Team",
-    "contact_email":  "hello@goodbuyguide.org",
-    "business_location":  "Illinois, United States",
-    "updated":  "2026-12-28",
-    "amazon_store_domain":  "www.amazon.com",
-    "amazon_tag":  "goodbuyguide2-20",
-    "pinterest_verify":  "8219447a4e6fe56f47f578be01622702",
-    "social":  {
-                   "tiktok":  "",
-                   "instagram":  "",
-                   "youtube":  "",
-                   "pinterest":  "",
-                   "x":  "",
-                   "facebook":  ""
-               },
-    "_product_images_help":  "Optional. For each product term used in [[product:term|Name]] tokens: image = Amazon-provided SiteStripe image URL (https, amazon-adsystem.com or media-amazon.com only); url = optional SiteStripe/ASIN product link (tag is appended if missing); alt = descriptive alt text. Leave image empty to show the built-in illustration. Do not download or rehost Amazon images. See docs/site/SITESTRIPE_IMAGES.md.",
-    "product_images":  {
-        "Hydro Flask wide mouth 32 oz": {"image": "", "url": "", "alt": ""},
-        "Klean Kanteen insulated bottle": {"image": "", "url": "", "alt": ""},
-        "Silpat Premier Non-Stick baking mat": {"image": "", "url": "", "alt": ""},
-        "Bee's Wrap reusable food wraps": {"image": "", "url": "", "alt": ""},
-        "Stasher reusable silicone food bag": {"image": "", "url": "", "alt": ""},
-        "Baggu standard reusable bag": {"image": "", "url": "", "alt": ""},
-        "Black Diamond Spot 400 headlamp": {"image": "", "url": "", "alt": ""},
-        "Petzl Tikkina headlamp": {"image": "", "url": "", "alt": ""},
-        "Thinksport SPF 50 mineral sunscreen": {"image": "", "url": "", "alt": ""},
-        "Badger SPF 30 mineral sunscreen": {"image": "", "url": "", "alt": ""},
-        "3M Virtua CCS safety glasses": {"image": "", "url": "", "alt": ""},
-        "Bowflex SelectTech 552 adjustable dumbbells": {"image": "", "url": "", "alt": ""},
-        "resistance loop bands set with fabric and latex options": {"image": "", "url": "", "alt": ""},
-        "Manduka PRO yoga mat": {"image": "", "url": "", "alt": ""},
-        "Jade Harmony yoga mat": {"image": "", "url": "", "alt": ""},
-        "Logitech ergonomic vertical mouse": {"image": "", "url": "", "alt": ""},
-        "Kong Classic dog toy": {"image": "", "url": "", "alt": ""},
-        "Panasonic Eneloop AA rechargeable batteries": {"image": "", "url": "", "alt": ""},
-        "DeWalt 20V MAX drill driver kit": {"image": "", "url": "", "alt": ""},
-        "Anker USB-C to USB-C cable 100W": {"image": "", "url": "", "alt": ""}
+    "_help": "Single source of truth for the public site. Edit values here, then run: python site/build.py. Any value starting with REPLACE is a placeholder; the build warns until all are filled in.",
+    "site_name": "Good Buy Guide",
+    "tagline": "Honest buying guides for everyday products: what to look for, what to avoid.",
+    "base_url": "https://goodbuyguide.org",
+    "owner_name": "Good Buy Guide Editorial Team",
+    "contact_email": "hello@goodbuyguide.org",
+    "business_location": "Illinois, United States",
+    "updated": "2026-12-28",
+    "amazon_store_domain": "www.amazon.com",
+    "amazon_tag": "goodbuyguide2-20",
+    "pinterest_verify": "8219447a4e6fe56f47f578be01622702",
+    "social": {
+        "tiktok": "",
+        "instagram": "",
+        "youtube": "",
+        "pinterest": "",
+        "x": "",
+        "facebook": ""
     },
-    "categories":  [
-                       {
-                           "slug":  "reusable-kitchen",
-                           "title":  "Reusable kitchen essentials",
-                           "summary":  "Silicone baking mats, beeswax wraps and other swaps that replace single-use items.",
-                           "search_terms":  [
-                                                "silicone baking mat",
-                                                "beeswax food wrap",
-                                                "stainless steel reusable straws"
-                                            ]
-                       },
-                       {
-                           "slug":  "sustainable-bags",
-                           "title":  "Organic and fair-trade bags",
-                           "summary":  "Cotton totes and everyday bags made with certified organic or fair-trade materials.",
-                           "search_terms":  [
-                                                "organic cotton tote bag",
-                                                "fair trade tote bag",
-                                                "reusable produce bags"
-                                            ]
-                       },
-                       {
-                           "slug":  "safe-home-lighting",
-                           "title":  "Safe, efficient home lighting",
-                           "summary":  "LED lighting that is safety-certified and cheap to run.",
-                           "search_terms":  [
-                                                "UL listed LED strip lights",
-                                                "energy star LED bulbs",
-                                                "rechargeable motion sensor night light"
-                                            ]
-                       },
-                       {
-                           "slug":  "solar-and-eco-gadgets",
-                           "title":  "Solar and low-waste gadgets",
-                           "summary":  "Chargers and electronics that cut waste or run on renewable power.",
-                           "search_terms":  [
-                                                "solar power bank",
-                                                "rechargeable AA batteries",
-                                                "repairable USB-C cable"
-                                            ]
-                       },
-                       {
-                           "summary":  "Resistance bands, yoga mats and home-workout basics that are safe and durable.",
-                           "title":  "Health and fitness gear",
-                           "search_terms":  [
-                                                "natural rubber yoga mat",
-                                                "resistance bands set",
-                                                "adjustable dumbbells"
-                                            ],
-                           "slug":  "health-and-fitness"
-                       },
-                       {
-                           "summary":  "Reliable, repairable gear for hiking and camping, without overpaying for brand names.",
-                           "title":  "Outdoors and camping",
-                           "search_terms":  [
-                                                "insulated stainless steel water bottle",
-                                                "headlamp rechargeable",
-                                                "lightweight camping stove"
-                                            ],
-                           "slug":  "outdoors-and-camping"
-                       },
-                       {
-                           "summary":  "Safe toys, durable beds and responsibly made pet products.",
-                           "title":  "Pet supplies",
-                           "search_terms":  [
-                                                "durable dog chew toy",
-                                                "washable pet bed",
-                                                "biodegradable dog waste bags"
-                                            ],
-                           "slug":  "pet-supplies"
-                       },
-                       {
-                           "summary":  "Safety-first buying advice for baby gear, toys and kids products.",
-                           "title":  "Baby and kids",
-                           "search_terms":  [
-                                                "non toxic wooden toys",
-                                                "baby bottle BPA free",
-                                                "kids water bottle stainless"
-                                            ],
-                           "slug":  "baby-and-kids"
-                       },
-                       {
-                           "summary":  "Ergonomic, long-lasting office gear for working from home.",
-                           "title":  "Office and desk setup",
-                           "search_terms":  [
-                                                "ergonomic office chair",
-                                                "laptop stand adjustable",
-                                                "recycled paper notebook"
-                                            ],
-                           "slug":  "office-and-desk"
-                       },
-                       {
-                           "summary":  "Gentle, cruelty-free and low-waste personal care products.",
-                           "title":  "Personal care",
-                           "search_terms":  [
-                                                "cruelty free shampoo bar",
-                                                "mineral sunscreen reef safe",
-                                                "bamboo toothbrush"
-                                            ],
-                           "slug":  "personal-care"
-                       },
-                       {
-                           "summary":  "Tools worth owning, safety gear, and how to avoid cheap tools that fail.",
-                           "title":  "Tools and DIY",
-                           "search_terms":  [
-                                                "cordless drill kit",
-                                                "safety glasses ANSI Z87",
-                                                "magnetic bit set"
-                                            ],
-                           "slug":  "tools-and-diy"
-                       }
-                   ],
-    "_ebay_help":  "Amazon-only for now. To re-enable eBay, set ebay_campaign_id to your EPN campaign ID and use [[ebay:term|text]] tokens.",
-    "ebay_campaign_id":  "",
-    "contact_form":  {
-                         "action":  "REPLACE_WITH_CONTACT_FORM_ACTION",
-                         "method":  "post",
-                         "name_field":  "name",
-                         "email_field":  "email",
-                         "message_field":  "message",
-                         "hidden_fields":  {
-
-                                           }
-                     },
-    "newsletter":  {
-                       "form_action":  "REPLACE_WITH_NEWSLETTER_FORM_ACTION",
-                       "method":  "post",
-                       "email_field":  "email",
-                       "button":  "Subscribe",
-                       "heading":  "Get new guides by email",
-                       "blurb":  "A short email when we publish a new buying guide. No spam.",
-                       "hidden_fields":  {
-
-                                         }
-                   }
+    "_product_images_help": "Optional. For each product term used in [[product:term|Name]] tokens: image = Amazon-provided SiteStripe image URL (https, amazon-adsystem.com or media-amazon.com only); url = optional SiteStripe/ASIN product link (tag is appended if missing); alt = descriptive alt text. Leave image empty to show the built-in illustration. Do not download or rehost Amazon images. See docs/site/SITESTRIPE_IMAGES.md.",
+    "product_images": {
+        "Hydro Flask wide mouth 32 oz": {
+            "image": "",
+            "url": "",
+            "alt": ""
+        },
+        "Klean Kanteen insulated bottle": {
+            "image": "",
+            "url": "",
+            "alt": ""
+        },
+        "Silpat Premier Non-Stick baking mat": {
+            "image": "",
+            "url": "",
+            "alt": ""
+        },
+        "Bee's Wrap reusable food wraps": {
+            "image": "",
+            "url": "",
+            "alt": ""
+        },
+        "Stasher reusable silicone food bag": {
+            "image": "",
+            "url": "",
+            "alt": ""
+        },
+        "Baggu standard reusable bag": {
+            "image": "",
+            "url": "",
+            "alt": ""
+        },
+        "Black Diamond Spot 400 headlamp": {
+            "image": "",
+            "url": "",
+            "alt": ""
+        },
+        "Petzl Tikkina headlamp": {
+            "image": "",
+            "url": "",
+            "alt": ""
+        },
+        "Thinksport SPF 50 mineral sunscreen": {
+            "image": "",
+            "url": "",
+            "alt": ""
+        },
+        "Badger SPF 30 mineral sunscreen": {
+            "image": "",
+            "url": "",
+            "alt": ""
+        },
+        "3M Virtua CCS safety glasses": {
+            "image": "",
+            "url": "",
+            "alt": ""
+        },
+        "Bowflex SelectTech 552 adjustable dumbbells": {
+            "image": "",
+            "url": "",
+            "alt": ""
+        },
+        "resistance loop bands set with fabric and latex options": {
+            "image": "",
+            "url": "",
+            "alt": ""
+        },
+        "Manduka PRO yoga mat": {
+            "image": "",
+            "url": "",
+            "alt": ""
+        },
+        "Jade Harmony yoga mat": {
+            "image": "",
+            "url": "",
+            "alt": ""
+        },
+        "Logitech ergonomic vertical mouse": {
+            "image": "",
+            "url": "",
+            "alt": ""
+        },
+        "Kong Classic dog toy": {
+            "image": "",
+            "url": "",
+            "alt": ""
+        },
+        "Panasonic Eneloop AA rechargeable batteries": {
+            "image": "",
+            "url": "",
+            "alt": ""
+        },
+        "DeWalt 20V MAX drill driver kit": {
+            "image": "",
+            "url": "",
+            "alt": ""
+        },
+        "Anker USB-C to USB-C cable 100W": {
+            "image": "",
+            "url": "",
+            "alt": ""
+        }
+    },
+    "categories": [
+        {
+            "slug": "reusable-kitchen",
+            "title": "Reusable kitchen essentials",
+            "summary": "Silicone baking mats, beeswax wraps and other swaps that replace single-use items.",
+            "search_terms": [
+                "silicone baking mat",
+                "beeswax food wrap",
+                "stainless steel reusable straws"
+            ]
+        },
+        {
+            "slug": "sustainable-bags",
+            "title": "Organic and fair-trade bags",
+            "summary": "Cotton totes and everyday bags made with certified organic or fair-trade materials.",
+            "search_terms": [
+                "organic cotton tote bag",
+                "fair trade tote bag",
+                "reusable produce bags"
+            ]
+        },
+        {
+            "slug": "safe-home-lighting",
+            "title": "Safe, efficient home lighting",
+            "summary": "LED lighting that is safety-certified and cheap to run.",
+            "search_terms": [
+                "UL listed LED strip lights",
+                "energy star LED bulbs",
+                "rechargeable motion sensor night light"
+            ]
+        },
+        {
+            "slug": "solar-and-eco-gadgets",
+            "title": "Solar and low-waste gadgets",
+            "summary": "Chargers and electronics that cut waste or run on renewable power.",
+            "search_terms": [
+                "solar power bank",
+                "rechargeable AA batteries",
+                "repairable USB-C cable"
+            ]
+        },
+        {
+            "summary": "Resistance bands, yoga mats and home-workout basics that are safe and durable.",
+            "title": "Health and fitness gear",
+            "search_terms": [
+                "natural rubber yoga mat",
+                "resistance bands set",
+                "adjustable dumbbells"
+            ],
+            "slug": "health-and-fitness"
+        },
+        {
+            "summary": "Reliable, repairable gear for hiking and camping, without overpaying for brand names.",
+            "title": "Outdoors and camping",
+            "search_terms": [
+                "insulated stainless steel water bottle",
+                "headlamp rechargeable",
+                "lightweight camping stove"
+            ],
+            "slug": "outdoors-and-camping"
+        },
+        {
+            "summary": "Safe toys, durable beds and responsibly made pet products.",
+            "title": "Pet supplies",
+            "search_terms": [
+                "durable dog chew toy",
+                "washable pet bed",
+                "biodegradable dog waste bags"
+            ],
+            "slug": "pet-supplies"
+        },
+        {
+            "summary": "Safety-first buying advice for baby gear, toys and kids products.",
+            "title": "Baby and kids",
+            "search_terms": [
+                "non toxic wooden toys",
+                "baby bottle BPA free",
+                "kids water bottle stainless"
+            ],
+            "slug": "baby-and-kids"
+        },
+        {
+            "summary": "Ergonomic, long-lasting office gear for working from home.",
+            "title": "Office and desk setup",
+            "search_terms": [
+                "ergonomic office chair",
+                "laptop stand adjustable",
+                "recycled paper notebook"
+            ],
+            "slug": "office-and-desk"
+        },
+        {
+            "summary": "Gentle, cruelty-free and low-waste personal care products.",
+            "title": "Personal care",
+            "search_terms": [
+                "cruelty free shampoo bar",
+                "mineral sunscreen reef safe",
+                "bamboo toothbrush"
+            ],
+            "slug": "personal-care"
+        },
+        {
+            "summary": "Tools worth owning, safety gear, and how to avoid cheap tools that fail.",
+            "title": "Tools and DIY",
+            "search_terms": [
+                "cordless drill kit",
+                "safety glasses ANSI Z87",
+                "magnetic bit set"
+            ],
+            "slug": "tools-and-diy"
+        }
+    ],
+    "_ebay_help": "Amazon-only for now. To re-enable eBay, set ebay_campaign_id to your EPN campaign ID and use [[ebay:term|text]] tokens.",
+    "ebay_campaign_id": "",
+    "contact_form": {
+        "action": "REPLACE_WITH_CONTACT_FORM_ACTION",
+        "method": "post",
+        "name_field": "name",
+        "email_field": "email",
+        "message_field": "message",
+        "hidden_fields": {}
+    },
+    "newsletter": {
+        "form_action": "REPLACE_WITH_NEWSLETTER_FORM_ACTION",
+        "method": "post",
+        "email_field": "email",
+        "button": "Subscribe",
+        "heading": "Get new guides by email",
+        "blurb": "A short email when we publish a new buying guide. No spam.",
+        "hidden_fields": {}
+    },
+    "asins": {
+        "Hydro Flask wide mouth 32 oz": {
+            "asin": "B0G9B9TLTX",
+            "title": "Hydro Flask 32 oz Wide Mouth Flex Cap",
+            "status": "verified 2026-12-29"
+        },
+        "Baggu standard reusable bag": {
+            "asin": "B0CDYLJ881",
+            "title": "BAGGU Standard Reusable Bag, set of 3",
+            "status": "verified 2026-12-29"
+        },
+        "Bee's Wrap reusable food wraps": {
+            "asin": "B08BWVXP6Y",
+            "title": "Bee's Wrap reusable food wrap roll, 14 in x 53 in",
+            "status": "verified 2026-12-29"
+        },
+        "Stasher reusable silicone food bag": {
+            "asin": "B087XBR564",
+            "title": "Stasher reusable silicone food bag, 4-pack",
+            "status": "verified 2026-12-29"
+        },
+        "Panasonic Eneloop AA rechargeable batteries": {
+            "asin": "B00JHKSN4O",
+            "title": "Panasonic Eneloop AA rechargeable batteries, 16-pack",
+            "status": "verified 2026-12-29"
+        },
+        "Manduka PRO yoga mat": {
+            "asin": "B01I5CFUHM",
+            "title": "Manduka PRO yoga mat",
+            "status": "verified 2026-12-29"
+        },
+        "Jade Harmony yoga mat": {
+            "asin": "B0051BUWD8",
+            "title": "Jade Harmony yoga mat",
+            "status": "verified 2026-12-29"
+        },
+        "Kong Classic dog toy": {
+            "asin": "B0002AR0I8",
+            "title": "KONG Classic dog toy, large",
+            "status": "verified 2026-12-29"
+        },
+        "Black Diamond Spot 400 headlamp": {
+            "asin": "B0H1R7G7VN",
+            "title": "Black Diamond Spot 400 headlamp",
+            "status": "verified 2026-12-29"
+        },
+        "Petzl Tikkina headlamp": {
+            "asin": "B0FD63SHYN",
+            "title": "Petzl Tikkina headlamp",
+            "status": "verified 2026-12-29"
+        },
+        "DeWalt 20V MAX drill driver kit": {
+            "asin": "B00IJ0ALYS",
+            "title": "DeWalt DCK240C2 20V MAX drill and impact driver combo kit",
+            "status": "verified 2026-12-29"
+        },
+        "3M Virtua CCS safety glasses": {
+            "asin": "B00AEXKR4C",
+            "title": "3M Virtua CCS safety glasses",
+            "status": "verified 2026-12-29"
+        },
+        "Logitech ergonomic vertical mouse": {
+            "asin": "B09J1TB35S",
+            "title": "Logitech Lift vertical ergonomic mouse",
+            "status": "verified 2026-12-29"
+        },
+        "Anker USB-C to USB-C cable 100W": {
+            "asin": "B09LCJPZ1P",
+            "title": "Anker USB-C to USB-C cable 100W, 2-pack, 6 ft",
+            "status": "verified 2026-12-29"
+        },
+        "Anker USB-C cable": {
+            "asin": "B088NRLMPV",
+            "title": "Anker USB-C cable 60W, 2-pack, 6 ft",
+            "status": "verified 2026-12-29"
+        },
+        "Badger SPF 30 mineral sunscreen": {
+            "asin": "B0CHN98M7M",
+            "title": "Badger Mineral Daily Sunscreen SPF 30, 4 fl oz",
+            "status": "verified 2026-12-29"
+        },
+        "Thinksport SPF 50 mineral sunscreen": {
+            "asin": "B0H8QJMF2Q",
+            "title": "Thinksport SPF 50+ Mineral Sunscreen, 6 fl oz",
+            "status": "verified 2026-12-29"
+        },
+        "Bee's Wrap": {
+            "asin": "B08BWVXP6Y",
+            "title": "Bee's Wrap reusable food wrap roll, 14 in x 53 in",
+            "status": "verified 2026-12-29"
+        },
+        "Stasher silicone bag": {
+            "asin": "B087XBR564",
+            "title": "Stasher reusable silicone food bag, 4-pack",
+            "status": "verified 2026-12-29"
+        },
+        "Panasonic Eneloop AA batteries": {
+            "asin": "B00JHKSN4O",
+            "title": "Panasonic Eneloop AA rechargeable batteries, 16-pack",
+            "status": "verified 2026-12-29"
+        },
+        "Thinksport SPF 50 sunscreen": {
+            "asin": "B0H8QJMF2Q",
+            "title": "Thinksport SPF 50+ Mineral Sunscreen, 6 fl oz",
+            "status": "verified 2026-12-29"
+        }
+    }
 }

@@ -91,6 +91,10 @@ def esc(s: str) -> str:
 
 
 def amazon_search_link(cfg: dict, term: str) -> str:
+    hit = {k.lower(): v for k, v in cfg.get("asins", {}).items()}.get(term.lower())
+    if hit:
+        tag = f"?tag={cfg['amazon_tag']}" if not cfg["amazon_tag"].startswith("REPLACE") else ""
+        return f"https://{cfg['amazon_store_domain']}/dp/{hit['asin']}{tag}"
     q = {"k": term}
     if not cfg["amazon_tag"].startswith("REPLACE"):
         q["tag"] = cfg["amazon_tag"]
