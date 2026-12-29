@@ -306,7 +306,7 @@ def build(out: Path) -> list:
 
     for a in arts:
         cat = cats[a["category"]]
-        kind_label = "Comparison" if a["kind"] == "comparison" else "Buying guide"
+        kind_label = {"comparison": "Comparison", "roundup": "Product roundup"}.get(a["kind"], "Buying guide")
         updated = a.get("updated", cfg["updated"])
         a["updated"] = updated
         links = "".join(f"<li>{affiliate_a(cfg, 'amazon', t.strip(), 'Browse: ' + esc(t.strip()))}</li>"
