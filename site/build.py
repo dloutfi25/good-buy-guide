@@ -186,8 +186,30 @@ def jsonld(obj) -> str:
     return f'<script type="application/ld+json">{data}</script>'
 
 
+def mailerlite(cfg: dict) -> dict:
+    m = cfg.get("newsletter", {}).get("mailerlite", {})
+    return m if m.get("account_id") and m.get("form_id") else {}
+
+
+def mailerlite_script(cfg: dict) -> str:
+    m = mailerlite(cfg)
+    if not m:
+        return ""
+    return ("<script>(function(w,d,e,u,f,l,n){w[f]=w[f]||function(){(w[f].q=w[f].q||[]).push(arguments);},"
+            "l=d.createElement(e),l.async=1,l.src=u,n=d.getElementsByTagName(e)[0],n.parentNode.insertBefore(l,n);})"
+            "(window,document,'script','https://assets.mailerlite.com/js/universal.js','ml');"
+            f"ml('account','{esc(m['account_id'])}');</script>")
+
+
 def signup_block(cfg: dict) -> str:
     n = cfg.get("newsletter", {})
+    m = mailerlite(cfg)
+    if m:
+        return (f'<section class="signup" aria-labelledby="signup-h"><h2 id="signup-h" style="margin-top:0">'
+                f'{esc(n.get("heading", "Get new guides by email"))}</h2>'
+                '<p>Free monthly buying tips, no spam; unsubscribe anytime. We use double opt-in: you confirm by email.</p>'
+                f'<div class="ml-embedded" data-form="{esc(m["form_id"])}"></div>'
+                '<p class="meta">See the <a href="/privacy.html">privacy policy</a>.</p></section>')
     action = n.get("form_action", "")
     if not action or action.startswith("REPLACE"):
         return ""
@@ -242,6 +264,7 @@ def layout(cfg: dict, title: str, body: str, path: str, desc: str, ld=None, kind
 <meta name="twitter:description" content="{esc(desc)}">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23c8381a'/%3E%3Cpath d='M8 17l5 5 11-12' stroke='white' stroke-width='3' fill='none'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="/style.css">
+{mailerlite_script(cfg)}
 {jsonld(ld) if ld else ''}</head><body>
 <a class="skip" href="#main">Skip to content</a>
 <div class="topbar"><header><a class="brand" href="/">Good Buy<span>.</span>Guide</a>

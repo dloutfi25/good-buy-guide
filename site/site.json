@@ -246,6 +246,10 @@
                                            }
                      },
     "newsletter":  {
+                       "mailerlite":  {
+                                          "account_id":  "2893558",
+                                          "form_id":  "3Qg5It"
+                                      },
                        "form_action":  "REPLACE_WITH_NEWSLETTER_FORM_ACTION",
                        "method":  "post",
                        "email_field":  "email",
