@@ -50,7 +50,8 @@ def load_config() -> dict:
 def placeholders(cfg: dict, prefix: str = "") -> list:
     out = []
     for k, v in cfg.items():
-        if k.startswith("_"):
+        # contact_form and newsletter are optional: the blocks stay hidden/mailto until a real action is set
+        if k.startswith("_") or (not prefix and k in ("contact_form", "newsletter")):
             continue
         if isinstance(v, dict):
             out += placeholders(v, f"{prefix}{k}.")

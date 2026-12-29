@@ -153,7 +153,8 @@
                            "slug":  "tools-and-diy"
                        }
                    ],
-    "ebay_campaign_id":  "REPLACE_WITH_EBAY_CAMPAIGN_ID",
+    "_ebay_help":  "Amazon-only for now. To re-enable eBay, set ebay_campaign_id to your EPN campaign ID and use [[ebay:term|text]] tokens.",
+    "ebay_campaign_id":  "",
     "contact_form":  {
                          "action":  "REPLACE_WITH_CONTACT_FORM_ACTION",
                          "method":  "post",
