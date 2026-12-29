@@ -266,6 +266,9 @@ def build(out: Path) -> list:
     out.mkdir(parents=True)
     (out / "style.css").write_text(CSS.strip() + "\n", encoding="utf-8")
     (out / ".nojekyll").write_text("", encoding="utf-8")
+    host = urllib.parse.urlparse(base).hostname
+    if not host.endswith(".github.io"):
+        (out / "CNAME").write_text(host + "\n", encoding="utf-8")
 
     cats = {c["slug"]: c for c in cfg["categories"]}
     arts = []
