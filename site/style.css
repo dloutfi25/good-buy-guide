@@ -89,6 +89,7 @@ footer strong{color:#fff}
 .prod .btn{display:block;margin:6px 0 0;padding:8px 6px;font-size:.8rem}
 .prod .btn::after{content:""}
 .save{white-space:nowrap}
+.picks{margin:2rem 0}.pick{display:flex;flex-direction:column;align-items:flex-start;gap:6px}.pick .btn{margin-top:auto}
 h2{clear:both}
 @media (max-width:640px){.prod{float:none;display:inline-block;margin:6px 14px 10px 0;width:112px}}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}

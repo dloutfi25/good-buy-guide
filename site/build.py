@@ -186,6 +186,22 @@ def jsonld(obj) -> str:
     return f'<script type="application/ld+json">{data}</script>'
 
 
+def pick_block(cfg: dict, picks: list, heading: str) -> str:
+    """Text-only product cards linking verified ASINs. Disclosure sits directly above the block."""
+    if not picks:
+        return ""
+    cards = ""
+    for p in picks:
+        url = amazon_search_link(cfg, p["term"])
+        if "/dp/" not in url:
+            raise SystemExit(f"pick '{p['term']}' has no verified ASIN in site.json asins")
+        cards += (f'<div class="card pick"><h3>{esc(p["name"])}</h3><p>{esc(p["reason"])}</p>'
+                  f'<a class="btn" rel="sponsored nofollow noopener" target="_blank" href="{esc(url)}">View on Amazon</a></div>')
+    return (f'<section class="picks" aria-label="{esc(heading)}"><h2>{esc(heading)}</h2>'
+            f'<p class="notice">{DISCLOSURE}</p><div class="grid">{cards}</div>'
+            '<p class="meta">We list no prices or ratings because they change; check the current listing on Amazon.</p></section>')
+
+
 def mailerlite(cfg: dict) -> dict:
     m = cfg.get("newsletter", {}).get("mailerlite", {})
     return m if m.get("account_id") and m.get("form_id") else {}
@@ -382,7 +398,9 @@ def build(out: Path) -> list:
         cr, cr_ld = crumbs(cfg, [("Guides", "guides/"), (c["title"], f"guides/{c['slug']}.html")])
         art_html = ("<h2>Guides and comparisons</h2>" + "".join(
             card(f"guides/{a['slug']}.html", a["title"], a["description"]) for a in mine)) if mine else ""
-        body = (f"{cr}<h1>{esc(c['title'])}</h1><p>{esc(c['summary'])}</p>{notice}{art_html}{frag}"
+        picks_html = pick_block(cfg, [p for p in cfg.get("picks", []) if p["category"] == c["slug"]],
+                                f"Products we would shortlist: {c['title']}")
+        body = (f"{cr}<h1>{esc(c['title'])}</h1><p>{esc(c['summary'])}</p>{notice}{picks_html}{art_html}{frag}"
                 "<h2>Where to start looking</h2><p>These links open Amazon search results. Check the listing against "
                 f"the buying checklist above, and read recent reviews before you buy.</p><ul>{links}</ul>{signup}"
                 f"<p><em>Last reviewed {esc(cfg['updated'])}. Prices and availability change; we do not list prices.</em></p>")
@@ -414,7 +432,7 @@ def build(out: Path) -> list:
     write("best/index.html", "Best of: product roundups and comparisons",
           f"{cr_b}<h1>Best of: roundups and comparisons</h1><p>Our product roundups name specific, established products. "
           "Our comparisons help you pick between two types. We quote no prices or ratings; check current price on each listing.</p>"
-          f'{notice}<div class="grid">{best_html}</div>{signup}',
+          f'{notice}{pick_block(cfg, cfg.get("picks", []), "Product picks")}<h2>Roundups and comparisons</h2><div class="grid">{best_html}</div>{signup}',
           f"{len(best)} product roundups and head-to-head comparisons, with plain criteria and no invented ratings.",
           {"@context": "https://schema.org", "@graph": [
               {"@type": "CollectionPage", "name": "Best of", "url": f"{base}/best/",
