@@ -82,4 +82,12 @@ footer a{color:#e9e1cc}
 footer p{margin:.4rem auto}
 footer strong{color:#fff}
 @media (max-width:640px){body{font-size:17px}.hero-art{display:none}.hero .wrap{padding-top:36px;padding-bottom:40px}nav a{margin-right:14px}}
+.prod{float:right;display:block;width:132px;margin:2px 0 12px 22px;text-align:center}
+.prodimg{display:block;border:1px solid var(--line);background:var(--card);padding:0;line-height:0;transition:transform .15s}
+.prodimg:hover{transform:translateY(-2px)}
+.prodimg img,.prodimg svg{width:100%;height:auto;display:block;object-fit:contain}
+.prod .btn{display:block;margin:6px 0 0;padding:8px 6px;font-size:.8rem}
+.prod .btn::after{content:""}
+h2{clear:both}
+@media (max-width:640px){.prod{float:none;display:inline-block;margin:6px 14px 10px 0;width:112px}}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}

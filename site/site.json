@@ -17,6 +17,29 @@
                    "x":  "",
                    "facebook":  ""
                },
+    "_product_images_help":  "Optional. For each product term used in [[product:term|Name]] tokens: image = Amazon-provided SiteStripe image URL (https, amazon-adsystem.com or media-amazon.com only); url = optional SiteStripe/ASIN product link (tag is appended if missing); alt = descriptive alt text. Leave image empty to show the built-in illustration. Do not download or rehost Amazon images. See docs/site/SITESTRIPE_IMAGES.md.",
+    "product_images":  {
+        "Hydro Flask wide mouth 32 oz": {"image": "", "url": "", "alt": ""},
+        "Klean Kanteen insulated bottle": {"image": "", "url": "", "alt": ""},
+        "Silpat Premier Non-Stick baking mat": {"image": "", "url": "", "alt": ""},
+        "Bee's Wrap reusable food wraps": {"image": "", "url": "", "alt": ""},
+        "Stasher reusable silicone food bag": {"image": "", "url": "", "alt": ""},
+        "Baggu standard reusable bag": {"image": "", "url": "", "alt": ""},
+        "Black Diamond Spot 400 headlamp": {"image": "", "url": "", "alt": ""},
+        "Petzl Tikkina headlamp": {"image": "", "url": "", "alt": ""},
+        "Thinksport SPF 50 mineral sunscreen": {"image": "", "url": "", "alt": ""},
+        "Badger SPF 30 mineral sunscreen": {"image": "", "url": "", "alt": ""},
+        "3M Virtua CCS safety glasses": {"image": "", "url": "", "alt": ""},
+        "Bowflex SelectTech 552 adjustable dumbbells": {"image": "", "url": "", "alt": ""},
+        "resistance loop bands set with fabric and latex options": {"image": "", "url": "", "alt": ""},
+        "Manduka PRO yoga mat": {"image": "", "url": "", "alt": ""},
+        "Jade Harmony yoga mat": {"image": "", "url": "", "alt": ""},
+        "Logitech ergonomic vertical mouse": {"image": "", "url": "", "alt": ""},
+        "Kong Classic dog toy": {"image": "", "url": "", "alt": ""},
+        "Panasonic Eneloop AA rechargeable batteries": {"image": "", "url": "", "alt": ""},
+        "DeWalt 20V MAX drill driver kit": {"image": "", "url": "", "alt": ""},
+        "Anker USB-C to USB-C cable 100W": {"image": "", "url": "", "alt": ""}
+    },
     "categories":  [
                        {
                            "slug":  "reusable-kitchen",

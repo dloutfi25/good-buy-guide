@@ -38,7 +38,7 @@ PAGES = [("about", "About"), ("how-we-choose", "How we choose products"), ("cont
 NAV = [("", "Home"), ("guides/", "All guides"), ("how-we-choose.html", "How we choose"), ("about.html", "About")]
 DISCLOSURE = ("As an Amazon Associate I earn from qualifying purchases. Links marked as affiliate links may earn "
               'a commission at no extra cost to you. See the <a href="/affiliate-disclosure.html">disclosure</a>.')
-TOKEN = re.compile(r"\[\[(amazon|ebay|guide):([^|\]]+)\|([^\]]+)\]\]")
+TOKEN = re.compile(r"\[\[(amazon|ebay|guide|product):([^|\]]+)\|([^\]]+)\]\]")
 
 
 def load_config() -> dict:
@@ -118,6 +118,36 @@ def fill(text: str, cfg: dict) -> str:
     return text
 
 
+IMAGE_HOSTS = ("amazon-adsystem.com", "media-amazon.com", "ssl-images-amazon.com")
+
+
+def product_card(cfg: dict, term: str, name: str) -> str:
+    """Product thumbnail + tracked button. Uses an Amazon-provided (SiteStripe) image URL from
+    site.json product_images when set; otherwise an original illustrative SVG. Never hotlinks other hosts."""
+    entry = cfg.get("product_images", {}).get(term, {})
+    img = entry.get("image", "").strip()
+    url = entry.get("url", "").strip()
+    if img:
+        host = urllib.parse.urlparse(img).hostname or ""
+        if not img.startswith("https://") or not host.endswith(IMAGE_HOSTS):
+            raise SystemExit(f"product_images['{term}'].image must be an https Amazon-provided image URL (SiteStripe)")
+    link = url or amazon_search_link(cfg, term)
+    if url and "tag=" not in url and cfg["amazon_tag"] and "REPLACE" not in cfg["amazon_tag"]:
+        link += ("&" if "?" in url else "?") + "tag=" + cfg["amazon_tag"]
+    alt = entry.get("alt") or f"{name} product photo"
+    if img:
+        pic = f'<img src="{esc(img)}" alt="{esc(alt)}" loading="lazy" decoding="async" width="132" height="132">'
+    else:
+        words = [w for w in re.findall(r"[A-Za-z0-9]+", name) if w.lower() not in ("the", "and", "for", "with")]
+        mark = "".join(w[0] for w in words[:2]).upper() or "GB"
+        pic = ('<svg viewBox="0 0 132 132" width="132" height="132" aria-hidden="true" focusable="false">'
+               '<rect width="132" height="132" fill="#efe6cf"/><circle cx="66" cy="62" r="40" fill="none" stroke="#c8381a" stroke-width="3"/>'
+               f'<text x="66" y="74" text-anchor="middle" font-family="Georgia,serif" font-size="34" font-weight="700" fill="#1b1a17">{esc(mark)}</text></svg>')
+    return (f'<span class="prod"><a rel="sponsored nofollow noopener" href="{esc(link)}" class="prodimg" '
+            f'aria-label="{esc(name)} on Amazon">{pic}</a>'
+            f'<a class="btn" rel="sponsored nofollow noopener" href="{esc(link)}">Check price</a></span>')
+
+
 def render_tokens(text: str, cfg: dict, known_slugs: set, src: str) -> str:
     def sub(m):
         kind, arg, label = m.group(1), m.group(2).strip(), m.group(3).strip()
@@ -125,6 +155,8 @@ def render_tokens(text: str, cfg: dict, known_slugs: set, src: str) -> str:
             if arg not in known_slugs:
                 raise SystemExit(f"{src}: unknown guide slug '{arg}'")
             return f'<a href="/guides/{arg}.html">{label}</a>'
+        if kind == "product":
+            return product_card(cfg, arg, label)
         return affiliate_a(cfg, kind, arg, label)
     return TOKEN.sub(sub, text)
 
