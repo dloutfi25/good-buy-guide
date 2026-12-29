@@ -371,6 +371,21 @@
             "asin": "B00B1OSU4W",
             "title": "Sawyer Squeeze water filter system SP129",
             "status": "verified 2026-12-29"
+        },
+        "LUXRITE A19 LED bulb 60W equivalent 4-pack": {
+            "asin": "B07BHVHQ31",
+            "title": "LUXRITE A19 LED light bulb, 60W equivalent, 800 lumens, 3000K soft white, 4-pack",
+            "status": "verified 2026-12-29"
+        },
+        "AUVON plug-in LED night light motion sensor 2-pack": {
+            "asin": "B0BY8DMP93",
+            "title": "AUVON plug-in LED night light with motion and dusk-to-dawn sensor, 2-pack",
+            "status": "verified 2026-12-29"
+        },
+        "Lifefactory glass baby bottle 9 oz 2-pack": {
+            "asin": "B071ZZW319",
+            "title": "Lifefactory glass baby bottle, 9 oz, pack of 2, with silicone sleeve",
+            "status": "verified 2026-12-29"
         }
     },
     "picks": [
@@ -487,6 +502,24 @@
             "name": "Anker USB-C cable 60W, 2-pack, 6 ft",
             "category": "office-and-desk",
             "reason": "A 60W cable for phones and tablets; choose the 100W version for laptops."
+        },
+        {
+            "term": "LUXRITE A19 LED bulb 60W equivalent 4-pack",
+            "name": "LUXRITE A19 LED bulbs, 4-pack",
+            "category": "safe-home-lighting",
+            "reason": "A19 LED bulb listed as 60W equivalent, 800 lumens, 3000K soft white, sold as a 4-pack. Check the box for the wattage, base and dimming details."
+        },
+        {
+            "term": "AUVON plug-in LED night light motion sensor 2-pack",
+            "name": "AUVON plug-in LED night light, 2-pack",
+            "category": "safe-home-lighting",
+            "reason": "Plug-in LED night light with motion and dusk-to-dawn sensors, sold as a 2-pack."
+        },
+        {
+            "term": "Lifefactory glass baby bottle 9 oz 2-pack",
+            "name": "Lifefactory glass baby bottle, 9 oz, 2-pack",
+            "category": "baby-and-kids",
+            "reason": "Glass baby bottle with a silicone sleeve, 9 oz, sold as a pack of 2. Check the nipple flow rate and age guidance on the listing."
         }
     ]
 }
