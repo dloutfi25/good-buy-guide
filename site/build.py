@@ -31,49 +31,7 @@ from pathlib import Path
 
 HERE = Path(__file__).parent
 
-CSS = """
-:root{--ink:#1d2b24;--bg:#fbfaf6;--muted:#52625a;--line:#e0dccf;--green:#1f6b45;--card:#fff;--note:#fff8e1;--noteline:#e6cf80}
-@media (prefers-color-scheme:dark){:root{--ink:#e8efe9;--bg:#121a16;--muted:#a9b8af;--line:#2c3a33;--green:#7fd0a1;--card:#18231e;--note:#2b2610;--noteline:#6b5b1c}}
-*{box-sizing:border-box}
-body{font:17px/1.65 Georgia,"Times New Roman",serif;margin:0;color:var(--ink);background:var(--bg)}
-h1,h2,h3,nav,.notice,footer,.crumbs,.meta,th,caption,button,label{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-header,main,footer{max-width:820px;margin:0 auto;padding:0 20px}
-header{padding-top:18px;padding-bottom:10px;border-bottom:1px solid var(--line)}
-.brand{font:700 1.4rem system-ui,sans-serif;color:var(--green);text-decoration:none}
-.tag{color:var(--muted);margin:.2rem 0 .4rem;font-size:.95rem}
-nav a{display:inline-block;padding:10px 12px 10px 0;font-size:.95rem;color:var(--ink)}
-nav a[aria-current=page]{font-weight:700;text-decoration:none}
-h1{font-size:1.9rem;line-height:1.25;margin:1.2rem 0 .6rem}
-h2{font-size:1.35rem;line-height:1.3;margin:2rem 0 .5rem}
-h3{font-size:1.1rem;margin:.2rem 0}
-a{color:var(--green)}
-a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #e8a400;outline-offset:2px;border-radius:2px}
-.skip{position:absolute;left:-999px;top:0;background:var(--card);padding:10px 14px;z-index:9}
-.skip:focus{left:8px;top:8px}
-.sr{position:absolute;left:-999px}
-.notice{background:var(--note);border:1px solid var(--noteline);border-radius:8px;padding:8px 14px;font-size:.9rem}
-.card{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:12px 18px;margin:14px 0}
-.card p{margin:.3rem 0}
-.crumbs{font-size:.85rem;color:var(--muted);margin-top:14px}
-.crumbs a{color:var(--muted);padding:0}
-.meta{font-size:.85rem;color:var(--muted);margin:0 0 1rem}
-.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
-.grid .card{margin:0}
-.tablewrap{overflow-x:auto;margin:1rem 0}
-table{border-collapse:collapse;width:100%;font-size:.95rem;min-width:480px}
-caption{text-align:left;font-weight:600;font-size:.9rem;color:var(--muted);padding-bottom:6px}
-th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
-th{background:var(--card)}
-.pc{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
-.pc>div{border:1px solid var(--line);border-radius:10px;padding:4px 16px;background:var(--card)}
-.signup{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:14px 18px;margin:2rem 0}
-.signup form{display:flex;gap:8px;flex-wrap:wrap}
-.signup input[type=email]{flex:1 1 220px;min-height:44px;padding:8px 10px;font-size:1rem;border:1px solid var(--muted);border-radius:6px;background:var(--bg);color:var(--ink)}
-.signup button{min-height:44px;padding:8px 18px;font-size:1rem;border:0;border-radius:6px;background:var(--green);color:var(--bg);cursor:pointer;font-weight:600}
-footer{padding:24px 20px;color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);margin-top:40px}
-footer a{color:var(--muted)}
-@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
-"""
+CSS = (HERE / "style.css").read_text(encoding="utf-8")
 
 PAGES = [("about", "About"), ("how-we-choose", "How we choose products"), ("contact", "Contact"),
          ("affiliate-disclosure", "Affiliate Disclosure"), ("privacy", "Privacy Policy"), ("terms", "Terms of Use")]
@@ -149,7 +107,8 @@ def ebay_search_link(cfg: dict, term: str) -> str:
 
 def affiliate_a(cfg: dict, network: str, term: str, label: str) -> str:
     url = amazon_search_link(cfg, term) if network == "amazon" else ebay_search_link(cfg, term)
-    return f'<a rel="sponsored nofollow noopener" href="{esc(url)}">{label}</a>'
+    cls = ' class="btn"' if label.startswith("Check") else ""
+    return f'<a{cls} rel="sponsored nofollow noopener" href="{esc(url)}">{label}</a>'
 
 
 def fill(text: str, cfg: dict) -> str:
@@ -208,6 +167,19 @@ def signup_block(cfg: dict) -> str:
             f'<a href="/privacy.html">privacy policy</a>.</p></section>')
 
 
+HERO = """<section class="hero"><svg class="hero-art" viewBox="0 0 400 400" aria-hidden="true" focusable="false"><g fill="none" stroke="#c8381a" stroke-width="3"><circle cx="230" cy="200" r="150"/><circle cx="230" cy="200" r="104"/><circle cx="230" cy="200" r="58"/></g><path d="M150 205l55 55 105-120" fill="none" stroke="#f6f1e7" stroke-width="22" stroke-linecap="square"/></svg>
+<div class="wrap"><p class="kicker">Independent buying guides</p><h1>Buy it once. Buy it right.</h1>
+<p>Plain-language checklists and honest comparisons for the things you use every day: what to look for, what to skip, and which trade-offs matter.</p>
+<a class="cta" href="/guides/">Browse all guides</a>
+<p class="notice">As an Amazon Associate I earn from qualifying purchases. Some links are affiliate links; they cost you nothing extra. <a href="/affiliate-disclosure.html">How this works</a>.</p></div></section>
+"""
+
+
+def tile(n, href, title, desc, meta=""):
+    return (f'<a class="tile" href="/{href}"><span class="num">{n:02d}</span><h3>{esc(title)}</h3>'
+            f'<p>{esc(desc)}</p><p class="num">{esc(meta)}</p></a>')
+
+
 def layout(cfg: dict, title: str, body: str, path: str, desc: str, ld=None, kind: str = "website",
            brand_title: bool = True) -> str:
     base = cfg["base_url"]
@@ -233,9 +205,9 @@ def layout(cfg: dict, title: str, body: str, path: str, desc: str, ld=None, kind
 <link rel="stylesheet" href="/style.css">
 {jsonld(ld) if ld else ''}</head><body>
 <a class="skip" href="#main">Skip to content</a>
-<header><a class="brand" href="/">{esc(cfg['site_name'])}</a>
-<p class="tag">{esc(cfg['tagline'])}</p><nav aria-label="Primary">{nav}</nav></header>
-<main id="main">{body}</main>
+<div class="topbar"><header><a class="brand" href="/">Good Buy<span>.</span>Guide</a>
+<nav aria-label="Primary">{nav}</nav></header></div>
+{HERO if path == "index.html" else ""}<main id="main">{body}</main>
 <footer><p><strong>As an Amazon Associate I earn from qualifying purchases.</strong></p>
 <p>{foot}</p>{'<p>' + socials + '</p>' if socials else ''}
 <p>&copy; {cfg['updated'][:4]} {esc(cfg['site_name'])}</p></footer></body></html>
@@ -352,8 +324,8 @@ def build(out: Path) -> list:
              "hasPart": [{"@type": "Article", "headline": a["title"], "url": f"{base}/guides/{a['slug']}.html"}
                          for a in mine]}, cr_ld]}
         write(f"guides/{c['slug']}.html", c["title"], body, c["summary"], ld)
-        cat_cards += card(f"guides/{c['slug']}.html", c["title"], c["summary"],
-                          f'<p class="meta">{len(mine)} guide{"s" if len(mine) != 1 else ""} + checklist</p>')
+        cat_cards += tile(cat_cards.count('class="tile"') + 1, f"guides/{c['slug']}.html", c["title"], c["summary"],
+                          f'{len(mine)} guide{"s" if len(mine) != 1 else ""} + checklist')
 
     cr, cr_ld = crumbs(cfg, [("Guides", "guides/")])
     all_html = ""
@@ -368,8 +340,8 @@ def build(out: Path) -> list:
     home = fill((HERE / "content" / "index.html").read_text(encoding="utf-8"), cfg)
     latest = sorted(arts, key=lambda a: (a["updated"], a["slug"]), reverse=True)[:6]
     latest_html = "".join(card(f"guides/{a['slug']}.html", a["title"], a["description"]) for a in latest)
-    home = (home.replace("{{guide_cards}}", f'<div class="grid">{cat_cards}</div>')
-                .replace("{{latest_guides}}", latest_html).replace("{{signup}}", signup))
+    home = (home.replace("{{guide_cards}}", f'<div class="tiles">{cat_cards}</div>')
+                .replace("{{latest_guides}}", f'<div class="grid">{latest_html}</div>').replace("{{signup}}", signup))
     ld = {"@context": "https://schema.org", "@graph": [
         {"@type": "WebSite", "name": cfg["site_name"], "url": base + "/", "description": cfg["tagline"],
          "inLanguage": "en"},
