@@ -88,6 +88,7 @@ footer strong{color:#fff}
 .prodimg img,.prodimg svg{width:100%;height:auto;display:block;object-fit:contain}
 .prod .btn{display:block;margin:6px 0 0;padding:8px 6px;font-size:.8rem}
 .prod .btn::after{content:""}
+.save{white-space:nowrap}
 h2{clear:both}
 @media (max-width:640px){.prod{float:none;display:inline-block;margin:6px 14px 10px 0;width:112px}}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}

@@ -226,14 +226,16 @@ def layout(cfg: dict, title: str, body: str, path: str, desc: str, ld=None, kind
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{esc(full_title)}</title>
 <meta name="description" content="{esc(desc)}">
-<meta name="theme-color" content="#1f6b45">
+<meta name="theme-color" content="#14302a">
+{('<meta name="p:domain_verify" content="' + esc(cfg['pinterest_verify']) + '"/>') if cfg.get('pinterest_verify') else ''}
 <link rel="canonical" href="{url}">
 <meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}">
 <meta property="og:type" content="{kind}"><meta property="og:url" content="{url}">
 <meta property="og:site_name" content="{esc(cfg['site_name'])}"><meta property="og:locale" content="en_US">
-<meta name="twitter:card" content="summary"><meta name="twitter:title" content="{esc(title)}">
+<meta property="og:image" content="{base}/og-default.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Good Buy Guide: Buy it once. Buy it right."><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="{base}/og-default.png"><meta name="twitter:title" content="{esc(title)}">
 <meta name="twitter:description" content="{esc(desc)}">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231f6b45'/%3E%3Cpath d='M8 17l5 5 11-12' stroke='white' stroke-width='3' fill='none'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23c8381a'/%3E%3Cpath d='M8 17l5 5 11-12' stroke='white' stroke-width='3' fill='none'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="/style.css">
 {jsonld(ld) if ld else ''}</head><body>
 <a class="skip" href="#main">Skip to content</a>
@@ -270,6 +272,8 @@ def build(out: Path) -> list:
     out.mkdir(parents=True)
     (out / "style.css").write_text(CSS.strip() + "\n", encoding="utf-8")
     (out / ".nojekyll").write_text("", encoding="utf-8")
+    for f in (HERE / "static").glob("*"):
+        shutil.copy(f, out / f.name)
     host = urllib.parse.urlparse(base).hostname
     if not host.endswith(".github.io"):
         (out / "CNAME").write_text(host + "\n", encoding="utf-8")
@@ -321,8 +325,12 @@ def build(out: Path) -> list:
         cr, cr_ld = crumbs(cfg, [("Guides", "guides/"), (cat["title"], f"guides/{cat['slug']}.html"),
                                  (a["title"], f"guides/{a['slug']}.html")])
         body_html = render_tokens(a["body"], cfg, slugs, a["slug"])
+        pin = ("https://www.pinterest.com/pin/create/button/?" + urllib.parse.urlencode({
+            "url": f"{base}/guides/{a['slug']}.html", "media": f"{base}/pin-default.png",
+            "description": f"{a['title']} | {cfg['site_name']}"}))
         page_body = (f"{cr}<h1>{esc(a['title'])}</h1>"
-                     f'<p class="meta">{kind_label} &middot; {esc(cat["title"])} &middot; Updated {esc(updated)}</p>'
+                     f'<p class="meta">{kind_label} &middot; {esc(cat["title"])} &middot; Updated {esc(updated)} '
+                     f'&middot; <a class="save" rel="noopener" target="_blank" href="{esc(pin)}">Save to Pinterest</a></p>'
                      f"{notice}{body_html}<h2>Where to browse options</h2>"
                      "<p>These open Amazon search results. Check each listing against the criteria above and read "
                      "recent, specific reviews before buying. We do not list prices, because they change.</p>"
@@ -331,7 +339,7 @@ def build(out: Path) -> list:
                      '<a href="/how-we-choose.html">How we choose products</a></p>')
         ld = {"@context": "https://schema.org", "@graph": [
             {"@type": "Article", "headline": a["title"], "description": a["description"],
-             "datePublished": updated, "dateModified": updated, "inLanguage": "en",
+             "datePublished": updated, "dateModified": updated, "inLanguage": "en", "image": f"{base}/og-default.png",
              "mainEntityOfPage": f"{base}/guides/{a['slug']}.html", "articleSection": cat["title"],
              "author": {"@type": "Organization", "name": cfg["site_name"], "url": base + "/"},
              "publisher": {"@type": "Organization", "name": cfg["site_name"], "url": base + "/"}}, cr_ld]}
