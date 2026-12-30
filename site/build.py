@@ -126,6 +126,23 @@ def fill(text: str, cfg: dict) -> str:
 IMAGE_HOSTS = ("amazon-adsystem.com", "media-amazon.com", "ssl-images-amazon.com")
 
 
+def check_image_url(img: str, where: str) -> str:
+    host = urllib.parse.urlparse(img).hostname or ""
+    if not img.startswith("https://") or not any(host == h or host.endswith("." + h) for h in IMAGE_HOSTS):
+        raise SystemExit(f"{where}: image must be an https Amazon-provided URL on {', '.join(IMAGE_HOSTS)}")
+    return img
+
+
+def asin_image(cfg: dict, term: str):
+    """Optional per-ASIN SiteStripe 'Image only' URL from site.json asins[term].image (hotlinked, never rehosted)."""
+    hit = {k.lower(): (k, v) for k, v in cfg.get("asins", {}).items()}.get(term.lower())
+    if not hit or not hit[1].get("image", "").strip():
+        return "", ""
+    key, v = hit
+    img = check_image_url(v["image"].strip(), f"asins['{key}'].image")
+    return img, v.get("alt") or v.get("title", key)
+
+
 def product_card(cfg: dict, term: str, name: str) -> str:
     """Product thumbnail + tracked button. Uses an Amazon-provided (SiteStripe) image URL from
     site.json product_images when set; otherwise an original illustrative SVG. Never hotlinks other hosts."""
@@ -140,6 +157,9 @@ def product_card(cfg: dict, term: str, name: str) -> str:
     if url and "tag=" not in url and cfg["amazon_tag"] and "REPLACE" not in cfg["amazon_tag"]:
         link += ("&" if "?" in url else "?") + "tag=" + cfg["amazon_tag"]
     alt = entry.get("alt") or f"{name} product photo"
+    if not img:
+        img, a2 = asin_image(cfg, term)
+        alt = a2 or alt
     if img:
         pic = f'<img src="{esc(img)}" alt="{esc(alt)}" loading="lazy" decoding="async" width="132" height="132">'
     else:
@@ -195,7 +215,10 @@ def pick_block(cfg: dict, picks: list, heading: str) -> str:
         url = amazon_search_link(cfg, p["term"])
         if "/dp/" not in url:
             raise SystemExit(f"pick '{p['term']}' has no verified ASIN in site.json asins")
-        cards += (f'<div class="card pick"><h3>{esc(p["name"])}</h3><p>{esc(p["reason"])}</p>'
+        img, alt = asin_image(cfg, p["term"])
+        pic = (f'<a rel="sponsored nofollow noopener" target="_blank" href="{esc(url)}" class="pickimg" tabindex="-1">'
+               f'<img src="{esc(img)}" alt="{esc(alt)}" loading="lazy" decoding="async" width="160" height="160"></a>') if img else ""
+        cards += (f'<div class="card pick">{pic}<h3>{esc(p["name"])}</h3><p>{esc(p["reason"])}</p>'
                   f'<a class="btn" rel="sponsored nofollow noopener" target="_blank" href="{esc(url)}">View on Amazon</a></div>')
     return (f'<section class="picks" aria-label="{esc(heading)}"><h2>{esc(heading)}</h2>'
             f'<p class="notice">{DISCLOSURE}</p><div class="grid">{cards}</div>'
