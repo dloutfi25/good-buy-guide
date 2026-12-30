@@ -412,6 +412,8 @@ def build(out: Path) -> list:
         block, ref = contact_parts(cfg)
         body = body.replace("{{contact_block}}", block).replace("{{contact_ref}}", ref)
         body = render_tokens(body, cfg, slugs, slug)
+        if slug in ("about", "how-we-choose"):
+            body += signup
         write(f"{slug}.html", title, body,
               f"{title} for {cfg['site_name']}: how the site is run and how affiliate links work.")
 
@@ -511,7 +513,7 @@ def build(out: Path) -> list:
           cfg["tagline"], ld, brand_title=False)
 
     write("404.html", "Page not found", '<h1>Page not found</h1><p>That page does not exist. Try the '
-          '<a href="/guides/">list of all guides</a> or go back to the <a href="/">home page</a>.</p>' + notice,
+          '<a href="/guides/">list of all guides</a> or go back to the <a href="/">home page</a>.</p>' + signup + notice,
           "Page not found.", index=False)
 
     sitemap.sort()
