@@ -317,7 +317,10 @@ def build(out: Path) -> list:
     (out / "style.css").write_text(CSS.strip() + "\n", encoding="utf-8")
     (out / ".nojekyll").write_text("", encoding="utf-8")
     for f in (HERE / "static").glob("*"):
-        shutil.copy(f, out / f.name)
+        if f.is_dir():
+            shutil.copytree(f, out / f.name)
+        else:
+            shutil.copy(f, out / f.name)
     host = urllib.parse.urlparse(base).hostname
     if not host.endswith(".github.io"):
         (out / "CNAME").write_text(host + "\n", encoding="utf-8")
