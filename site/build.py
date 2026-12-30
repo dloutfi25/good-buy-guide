@@ -330,6 +330,39 @@ def card(href, title, desc, extra=""):
     return f'<div class="card"><h3><a href="/{href}">{esc(title)}</a></h3>{extra}<p>{esc(desc)}</p></div>'
 
 
+def write_pins_feed(out: Path, base: str, cfg: dict) -> None:
+    """RSS 2.0 feed for Pinterest auto-publish, from site/pins_feed.csv. Items link to guide pages only (no Amazon links)."""
+    import csv
+    from datetime import datetime, timezone
+    from email.utils import format_datetime
+    src = HERE / "pins_feed.csv"
+    if not src.exists():
+        return
+    items = ""
+    for n, r in enumerate(csv.DictReader(open(src, encoding="utf-8")), 1):
+        link, media = r["Link"], r["Media URL"]
+        if "amazon." in link or not link.startswith(base + "/"):
+            raise SystemExit(f"pins_feed.csv row {n}: link must be a {base} guide page, not Amazon")
+        if not media.startswith(base + "/pins/"):
+            raise SystemExit(f"pins_feed.csv row {n}: media must be hosted under {base}/pins/")
+        img = HERE / "static" / "pins" / media.rsplit("/", 1)[1]
+        if not img.exists():
+            raise SystemExit(f"pins_feed.csv row {n}: missing image {img.name}")
+        when = format_datetime(datetime.fromisoformat(r["Publish date"]).replace(tzinfo=timezone.utc))
+        title, desc = esc(r["Title"]), esc(r["Description"])
+        items += (f"<item><title>{title}</title><link>{esc(link)}</link>"
+                  f'<guid isPermaLink="false">{base}/pins/{n:02d}-{img.stem}</guid><pubDate>{when}</pubDate>'
+                  f"<description>{desc}</description>"
+                  f'<enclosure url="{esc(media)}" length="{img.stat().st_size}" type="image/jpeg"/>'
+                  f'<media:content url="{esc(media)}" medium="image" type="image/jpeg"/></item>\n')
+    feed = ('<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/" '
+            'xmlns:atom="http://www.w3.org/2005/Atom"><channel>'
+            f"<title>{esc(cfg['site_name'])}</title><link>{base}/</link>"
+            f"<description>Plain-language buying guides. Affiliate site: we may earn commissions from qualifying purchases.</description>"
+            f'<language>en-us</language><atom:link href="{base}/pins.xml" rel="self" type="application/rss+xml"/>\n{items}</channel></rss>\n')
+    (out / "pins.xml").write_text(feed, encoding="utf-8")
+
+
 def build(out: Path) -> list:
     cfg = load_config()
     base = cfg["base_url"]
@@ -487,6 +520,7 @@ def build(out: Path) -> list:
         + "".join(f"<url><loc>{base}/{'' if p == 'index.html' else p}</loc><lastmod>{m}</lastmod></url>\n"
                   for p, m in sitemap) + "</urlset>\n", encoding="utf-8")
     (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {base}/sitemap.xml\n", encoding="utf-8")
+    write_pins_feed(out, base, cfg)
     return placeholders(cfg)
 
 
